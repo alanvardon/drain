@@ -3,7 +3,7 @@ import ServiceManagement
 
 @main
 struct DrainApp: App {
-    @State private var monitor = Monitor()
+    private let monitor = Monitor.shared
 
     init() {
         DebugDump.runIfRequested()
@@ -23,21 +23,21 @@ struct DrainApp: App {
     var body: some Scene {
         Window("Drain", id: "main") {
             ContentView()
-                .environment(monitor)
+                
                 .frame(minWidth: 960, minHeight: 640)
         }
         .defaultSize(width: 1220, height: 820)
         .windowToolbarStyle(.unified)
 
         MenuBarExtra {
-            MenuPanel().environment(monitor)
+            MenuPanel()
         } label: {
             MenuBarLabel(monitor: monitor)
         }
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView().environment(monitor)
+            SettingsView()
         }
     }
 }

@@ -87,7 +87,7 @@ struct SafetyBadge: View {
 }
 
 struct QuitButton: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     let p: ProcInfo
 
     var body: some View {

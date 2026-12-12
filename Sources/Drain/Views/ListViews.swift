@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Apps
 
 struct AppsView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     @State private var showIdle = false
 
     private var shown: [AppGroup] {
@@ -31,7 +31,7 @@ struct AppsView: View {
 }
 
 struct AppRow: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     let group: AppGroup
     @State private var expanded = false
 
@@ -126,7 +126,7 @@ struct ProcessesView: View {
         var id: String { rawValue }
     }
 
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     @State private var sort = [KeyPathComparator(\ProcInfo.cpu, order: .reverse)]
     @State private var query = ""
     @State private var filter: Filter = .all
@@ -253,7 +253,7 @@ struct ProcessesView: View {
 // MARK: - Clean up
 
 struct CleanupView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     private var busyOwn: [AppGroup] {
         m.apps.filter { $0.safety == .caution && $0.cpu >= 20 }
@@ -325,7 +325,7 @@ struct CleanupView: View {
 }
 
 struct LeftoverRow: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     let tree: LeftoverTree
 
     var body: some View {
@@ -378,7 +378,7 @@ struct LeftoverRow: View {
 // MARK: - Sleep blockers
 
 struct SleepView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         ScrollView {
