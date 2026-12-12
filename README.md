@@ -27,8 +27,10 @@ Needs macOS 26 and the Xcode Command Line Tools (Xcode itself is not required).
 
 ```sh
 zsh build.sh            # -> build/Drain.app
-zsh build.sh --install  # also copies it to ~/Applications
+zsh build.sh --install  # also replaces /Applications/Drain.app and relaunches it
 open build/Drain.app
 ```
 
 `build/Drain.app/Contents/MacOS/Drain --dump` prints one classified snapshot to the terminal.
+
+Drain is a Login Item (System Settings → General → Login Items), so it starts at login.

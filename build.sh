@@ -20,7 +20,8 @@ codesign --force --sign - "$APP"
 echo "Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
-  mkdir -p "$HOME/Applications"
-  ditto "$APP" "$HOME/Applications/Drain.app"
-  echo "Installed to ~/Applications/Drain.app"
+  pkill -x Drain || true
+  ditto "$APP" /Applications/Drain.app
+  open /Applications/Drain.app
+  echo "Installed to /Applications/Drain.app and relaunched"
 fi
