@@ -13,6 +13,11 @@ struct KillRequest: Identifiable {
 @MainActor
 @Observable
 final class Monitor {
+    /// One app-wide instance. Views read it directly instead of through the SwiftUI
+    /// environment: an environment lookup that misses (seen in table cells and
+    /// menus) is a fatal assertion, while a direct reference can't miss.
+    static let shared = Monitor()
+
     var battery: BatteryInfo?
     var system = SystemInfo()
     var processes: [ProcInfo] = []

@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 
 struct ContentView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         @Bindable var m = m
@@ -67,7 +67,7 @@ struct ContentView: View {
 }
 
 struct Sidebar: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         @Bindable var m = m
@@ -159,7 +159,7 @@ struct MenuBarLabel: View {
 }
 
 struct MenuPanel: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {

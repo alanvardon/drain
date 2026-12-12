@@ -2,7 +2,7 @@ import SwiftUI
 import ServiceManagement
 
 struct SettingsView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     @AppStorage("notifyHot") private var notifyHot = true
     @AppStorage("hotMinutes") private var hotMinutes = 10
     @State private var loginStatus = SMAppService.mainApp.status

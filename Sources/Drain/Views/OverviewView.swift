@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 
 struct OverviewView: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         ScrollView {
@@ -30,7 +30,7 @@ struct OverviewView: View {
 // MARK: - Hero
 
 struct HeroCard: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         HStack(spacing: 28) {
@@ -223,7 +223,7 @@ struct HistoryChart: View {
 // MARK: - Stats
 
 struct StatGrid: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         let s = m.system
@@ -276,7 +276,7 @@ struct StatTile: View {
 // MARK: - Insights & top apps
 
 struct InsightsCard: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -315,7 +315,7 @@ struct InsightsCard: View {
 }
 
 struct TopAppsCard: View {
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

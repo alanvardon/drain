@@ -8,7 +8,7 @@ struct HistoryView: View {
         var days: Int { self == .today ? 1 : self == .week ? 7 : 14 }
     }
 
-    @Environment(Monitor.self) private var m
+    private var m: Monitor { .shared }
     @State private var span: Span = .today
 
     var body: some View {
