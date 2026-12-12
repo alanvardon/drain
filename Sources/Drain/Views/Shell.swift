@@ -74,10 +74,11 @@ struct Sidebar: View {
         List(selection: $m.selection) {
             Section("Monitor") {
                 ForEach(SidebarItem.allCases) { item in
-                    NavigationLink(value: item) {
-                        Label(item.title, systemImage: item.symbol)
-                    }
-                    .badge(badge(for: item))
+                    // Tagged rows, not NavigationLink(value:): on macOS 26 the latter sets the
+                    // List selection to nil on click, so the sidebar never navigates.
+                    Label(item.title, systemImage: item.symbol)
+                        .badge(badge(for: item))
+                        .tag(item)
                 }
             }
         }
