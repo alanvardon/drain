@@ -7,6 +7,9 @@ A native macOS 26 app (SwiftUI + Liquid Glass) that shows, live, what is drainin
 - **Processes**: sortable, searchable table with a safety rating per process.
 - **Clean up**: dev leftovers (Vite servers, Playwright MCP + automation browsers, Vitest, esbuild, caffeinate, orphaned Node), with their worktree and port.
 - **Sleep blockers**: what's keeping the Mac awake.
+- **History**: today's power draw in 10-minute buckets and the biggest CPU users over today / 7 / 14 days (stored locally in `~/Library/Application Support/Drain`).
+- **Notifications** when one of your processes stays at ≥50% CPU for 10 min (configurable). Tapping one opens Drain; quitting still asks for confirmation.
+- **Settings** (⌘,): open at login, notification threshold, refresh rate, clear history.
 - A menu-bar item showing the current draw in watts.
 
 ## Safety model
@@ -19,7 +22,7 @@ A native macOS 26 app (SwiftUI + Liquid Glass) that shows, live, what is drainin
 
 - The big number is whole-Mac draw reported by the battery controller (`SystemLoad`).
 - Per-process "Est. power" is CPU energy from `proc_pid_rusage` (`ri_energy_nj`); it excludes GPU and display, and only works for your own processes.
-- Sampling is every 2 s (configurable) and slows to 15 s while the window is hidden.
+- Sampling is every 2 s (configurable) and slows to 15 s while the window is hidden. Periodic updates are not animated; Drain uses ~4% of one core with the window open and ~0% when hidden.
 
 ## Build
 
@@ -33,4 +36,4 @@ open build/Drain.app
 
 `build/Drain.app/Contents/MacOS/Drain --dump` prints one classified snapshot to the terminal.
 
-Drain is a Login Item (System Settings → General → Login Items), so it starts at login.
+Drain registers itself as a login item on first launch from /Applications; toggle it in Settings.

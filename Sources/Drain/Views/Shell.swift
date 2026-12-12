@@ -58,6 +58,7 @@ struct ContentView: View {
         switch m.selection ?? .overview {
         case .overview: OverviewView()
         case .apps: AppsView()
+        case .history: HistoryView()
         case .processes: ProcessesView()
         case .cleanup: CleanupView()
         case .sleep: SleepView()
@@ -136,12 +137,21 @@ struct Sidebar: View {
 
 struct MenuBarLabel: View {
     let monitor: Monitor
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: monitor.batterySymbol)
             if let w = monitor.battery?.drawWatts {
                 Text(String(format: "%.0f W", w)).monospacedDigit()
+            }
+        }
+        .task {
+            // The menu-bar label is always alive, so it owns the "reopen window" hook.
+            monitor.openMainWindow = { openWindow(id: "main") }
+            Notifier.shared.configure(monitor: monitor)
+            if UserDefaults.standard.object(forKey: "notifyHot") as? Bool ?? true {
+                Notifier.shared.requestAuthorization()
             }
         }
     }
@@ -216,6 +226,9 @@ struct MenuPanel: View {
                     Button("Open Drain") { open(.overview) }
                         .buttonStyle(.glass)
                     Spacer()
+                    SettingsLink { Image(systemName: "gearshape") }
+                        .buttonStyle(.glass)
+                        .help("Settings")
                     Button("Quit") { NSApp.terminate(nil) }
                         .buttonStyle(.glass)
                 }

@@ -148,7 +148,7 @@ struct Snapshot: Sendable {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-    case overview, apps, processes, cleanup, sleep
+    case overview, apps, history, processes, cleanup, sleep
 
     var id: String { rawValue }
 
@@ -156,6 +156,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .overview: "Overview"
         case .apps: "Apps"
+        case .history: "History"
         case .processes: "Processes"
         case .cleanup: "Clean up"
         case .sleep: "Sleep blockers"
@@ -166,6 +167,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .overview: "gauge.with.dots.needle.67percent"
         case .apps: "square.grid.2x2"
+        case .history: "chart.bar.xaxis"
         case .processes: "list.bullet.rectangle"
         case .cleanup: "sparkles"
         case .sleep: "moon.zzz"

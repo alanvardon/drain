@@ -132,7 +132,6 @@ struct BatteryRing: View {
                 Text("battery").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .animation(.smooth, value: percent)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Battery \(percent) percent\(charging ? ", charging" : "")")
     }

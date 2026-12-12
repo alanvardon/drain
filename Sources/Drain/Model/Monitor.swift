@@ -24,14 +24,22 @@ final class Monitor {
     var cpuHistory: [Sample] = []
 
     var selection: SidebarItem? = .overview
-    var interval: Double = 2
+    var interval: Double = UserDefaults.standard.object(forKey: "interval") as? Double ?? 2 {
+        didSet { UserDefaults.standard.set(interval, forKey: "interval") }
+    }
     var isPaused = false
     var quitting: [Int32: Date] = [:]
     var killRequest: KillRequest?
     var lastUpdate: Date?
     var isThrottledInBackground = false
 
+    let ledger = EnergyLedger()
+    /// Set by an always-alive view so notifications and the menu can reopen the window.
+    @ObservationIgnored var openMainWindow: (() -> Void)?
     @ObservationIgnored private let sampler = Sampler()
+    @ObservationIgnored private var lastTick: Date?
+    @ObservationIgnored private var hotSince: [Int32: Date] = [:]
+    @ObservationIgnored private var notified: Set<Int32> = []
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private let me = getuid()
     private let historyLimit = 300
@@ -98,10 +106,9 @@ final class Monitor {
 
     private func apply(_ s: Snapshot) {
         let now = Date()
-        withAnimation(.smooth(duration: 0.6)) {
-            battery = s.battery
-            system = s.system
-        }
+        // No animation on periodic ticks: animating glass every 2 s costs real battery.
+        battery = s.battery
+        system = s.system
         processes = s.processes
         apps = Grouping.apps(from: s.processes, me: me)
         leftovers = Grouping.leftovers(from: s.processes)
@@ -115,9 +122,41 @@ final class Monitor {
         if powerHistory.count > historyLimit { powerHistory.removeFirst(powerHistory.count - historyLimit) }
         if cpuHistory.count > historyLimit { cpuHistory.removeFirst(cpuHistory.count - historyLimit) }
 
+        let dt = lastTick.map { min(now.timeIntervalSince($0), 30) } ?? 0
+        lastTick = now
+        ledger.record(apps: apps, dt: dt, watts: s.battery?.drawWatts,
+                      onBattery: !(s.battery?.onAC ?? true), at: now)
+        checkHot(now)
+
         insights = InsightBuilder.build(processes: processes, apps: apps, leftovers: leftovers,
                                         battery: battery, system: system, assertions: assertions)
         lastUpdate = now
+    }
+
+    // MARK: Hot-process notifications
+
+    private func checkHot(_ now: Date) {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: "notifyHot") as? Bool ?? true else { hotSince = [:]; return }
+        let minutes = defaults.object(forKey: "hotMinutes") as? Int ?? 10
+        let selfPid = getpid()
+        var still: [Int32: Date] = [:]
+        for p in processes where p.uid == me && p.pid != selfPid {
+            // Start counting at 50%; keep counting down to 30% so one quiet sample doesn't reset it.
+            if let since = hotSince[p.pid], p.cpu >= 30 {
+                still[p.pid] = since
+            } else if p.cpu >= 50 {
+                still[p.pid] = now
+            }
+            if let since = still[p.pid], now.timeIntervalSince(since) >= Double(minutes * 60),
+               !notified.contains(p.pid) {
+                notified.insert(p.pid)
+                Notifier.shared.postHot(p, minutes: minutes)
+            }
+        }
+        hotSince = still
+        let alive = Set(processes.map(\.pid))
+        notified = notified.filter { alive.contains($0) }
     }
 
     // MARK: Quitting

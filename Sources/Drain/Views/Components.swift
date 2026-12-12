@@ -128,7 +128,6 @@ struct UsageBar: View {
             }
         }
         .frame(height: 6)
-        .animation(.smooth, value: value)
     }
 }
 
